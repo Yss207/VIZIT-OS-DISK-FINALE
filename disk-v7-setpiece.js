@@ -3,35 +3,104 @@
 ═══════════════════════════════════════════════ */
 
 /* ══════════════════════════════════════════════
-   SECTION NAV DOTS
+   NAVIGATION — grouped left dots + top bar
 ══════════════════════════════════════════════ */
+
 const SECTIONS = [
-  { id: 's0', label: 'Start'       },
-  { id: 's1', label: 'The Disk'    },
-  { id: 's2', label: 'Problem'     },
-  { id: 's3', label: 'Scheduling'  },
-  { id: 's4', label: 'Key Terms'   },
-  { id: 's5', label: 'Algorithms'  },
-  { id: 's6', label: 'Scoreboard'  },
-  { id: 's7', label: 'Try It'      },
+  { id: 's0', label: 'Start'      },
+  { id: 's1', label: 'The Disk'   },
+  { id: 's2', label: 'Problem'    },
+  { id: 's3', label: 'Scheduling' },
+  { id: 's4', label: 'Key Terms'  },
+  { id: 's5', label: 'Algorithms' },
+  { id: 's6', label: 'Scoreboard' },
+  { id: 's7', label: 'Try It'     },
+];
+
+/* Groups for left nav */
+const LEFT_GROUPS = [
+  { label: 'Foundations',  ids: ['s0','s1'] },
+  { label: 'Scheduling',   ids: ['s2','s3'] },
+  { label: 'Algorithms',   ids: ['s4','s5'] },
+  { label: 'Wrap-up',      ids: ['s6','s7'] },
+];
+
+/* Top nav items */
+const TOP_ITEMS = [
+  { label: 'FOUNDATIONS', ids: ['s0','s1'], num: '1' },
+  { label: 'SCHEDULING',  ids: ['s2','s3'], num: '2' },
+  { label: 'ALGORITHMS',  ids: ['s4','s5'], num: '3' },
+  { label: 'SIMULATOR',   ids: ['s6','s7'], num: null }, // play icon
 ];
 
 function buildNav() {
+  buildLeftNav();
+  buildTopNav();
+}
+
+function buildLeftNav() {
   const nav = document.getElementById('section-nav');
   if (!nav) return;
-  SECTIONS.forEach((s, i) => {
-    const item = document.createElement('div');
-    item.className = 'nav-item';
-    item.id = 'nav-item-' + i;
-    item.onclick = () => document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth' });
-    item.innerHTML = `
-      <div class="nav-dot-wrap">
-        <div class="nav-dot" id="ndot-${i}"></div>
-        ${i < SECTIONS.length - 1 ? `<div class="nav-connector" id="ncon-${i}"></div>` : ''}
-      </div>
-      <span class="nav-label">${s.label}</span>
-    `;
-    nav.appendChild(item);
+  nav.innerHTML = '';
+
+  LEFT_GROUPS.forEach(group => {
+    const gEl = document.createElement('div');
+    gEl.className = 'nav-group';
+
+    const glEl = document.createElement('div');
+    glEl.className = 'nav-group-label';
+    glEl.textContent = group.label;
+    gEl.appendChild(glEl);
+
+    group.ids.forEach(sid => {
+      const sec = SECTIONS.find(s => s.id === sid);
+      if (!sec) return;
+      const i = SECTIONS.indexOf(sec);
+      const item = document.createElement('div');
+      item.className = 'nav-item';
+      item.id = 'nav-item-' + i;
+      item.onclick = () => document.getElementById(sid)?.scrollIntoView({ behavior: 'smooth' });
+      item.innerHTML = `
+        <div class="nav-dot-wrap">
+          <div class="nav-dot" id="ndot-${i}"></div>
+          ${i < SECTIONS.length - 1 ? `<div class="nav-connector" id="ncon-${i}"></div>` : ''}
+        </div>
+        <span class="nav-label">${sec.label}</span>
+      `;
+      gEl.appendChild(item);
+    });
+
+    nav.appendChild(gEl);
+  });
+}
+
+function buildTopNav() {
+  const nav = document.getElementById('top-nav');
+  if (!nav) return;
+  nav.innerHTML = '';
+
+  TOP_ITEMS.forEach((item, idx) => {
+    // arrow before (skip first)
+    if (idx > 0) {
+      const arr = document.createElement('span');
+      arr.className = 'tnav-arrow';
+      arr.id = 'tarrow-' + idx;
+      arr.textContent = '→';
+      nav.appendChild(arr);
+    }
+    const el = document.createElement('div');
+    el.className = 'tnav-item';
+    el.id = 'tnav-' + idx;
+    el.onclick = () => {
+      const firstId = item.ids[0];
+      document.getElementById(firstId)?.scrollIntoView({ behavior: 'smooth' });
+    };
+    if (item.num) {
+      el.innerHTML = `<div class="tnav-bubble" id="tbubble-${idx}">${item.num}</div><span class="tnav-label">${item.label}</span>`;
+    } else {
+      el.innerHTML = `<div class="tnav-play" id="tbubble-${idx}"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div><span class="tnav-label">${item.label}</span>`;
+    }
+    nav.appendChild(el);
   });
 }
 
@@ -42,14 +111,31 @@ function updateNav() {
     const el = document.getElementById(s.id);
     if (el && el.offsetTop <= scrollY) active = i;
   });
+
+  /* left nav */
   SECTIONS.forEach((_, i) => {
     const dot  = document.getElementById('ndot-' + i);
     const con  = document.getElementById('ncon-' + i);
     const item = document.getElementById('nav-item-' + i);
     if (!dot) return;
-    dot.className  = 'nav-dot' + (i === active ? ' active' : i < active ? ' done' : '');
+    dot.className  = 'nav-dot'  + (i === active ? ' active' : i < active ? ' done' : '');
     if (item) item.className = 'nav-item' + (i === active ? ' active-item' : '');
     if (con)  con.className  = 'nav-connector' + (i < active ? ' filled' : '');
+  });
+
+  /* top nav */
+  TOP_ITEMS.forEach((item, idx) => {
+    const tEl = document.getElementById('tnav-' + idx);
+    if (!tEl) return;
+    const allDone  = item.ids.every(sid => {
+      const si = SECTIONS.findIndex(s => s.id === sid);
+      return si < active;
+    });
+    const anyActive = item.ids.some(sid => {
+      const si = SECTIONS.findIndex(s => s.id === sid);
+      return si === active;
+    });
+    tEl.className = 'tnav-item' + (anyActive ? ' t-active' : allDone ? ' t-done' : '');
   });
 }
 

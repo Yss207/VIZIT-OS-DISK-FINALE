@@ -549,3 +549,253 @@ code {
   from { transform: translateX(-12px); opacity: 0; }
   to   { transform: translateX(0);     opacity: 1; }
 }
+
+/* ── TOP NAVIGATION BAR ─────────────────────── */
+#top-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0 2rem;
+  height: 52px;
+  background: rgba(11,12,16,0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.tnav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.tnav-bubble {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dim);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--muted);
+  transition: all 0.3s;
+  flex-shrink: 0;
+}
+.tnav-label {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); white-space: nowrap;
+  transition: color 0.3s;
+}
+.tnav-arrow {
+  color: var(--dim); font-size: 12px;
+  margin: 0 6px;
+  flex-shrink: 0;
+  transition: color 0.3s;
+}
+/* active state */
+.tnav-item.t-active .tnav-bubble {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 0 0 3px rgba(91,141,238,0.2);
+}
+.tnav-item.t-active .tnav-label { color: var(--text); font-weight: 600; }
+/* done state */
+.tnav-item.t-done .tnav-bubble {
+  border-color: var(--accent);
+  background: rgba(91,141,238,0.2);
+  color: var(--accent2);
+}
+.tnav-item.t-done .tnav-label { color: var(--accent2); }
+.tnav-item.t-done + .tnav-arrow { color: var(--accent); }
+/* simulator item (play icon) */
+.tnav-play {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dim);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  transition: all 0.3s;
+}
+.tnav-item.t-active .tnav-play {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #0b0c10;
+  box-shadow: 0 0 0 3px rgba(56,217,169,0.2);
+}
+.tnav-item.t-done .tnav-play { border-color: var(--teal); color: var(--teal); }
+@media (max-width: 600px) { .tnav-label { display: none; } #top-nav { gap: 0; } }
+
+/* ── GROUPED LEFT NAV ───────────────────────── */
+/* groups: FOUNDATIONS (s0-s1), SCHEDULING (s2-s3), ALGORITHMS (s4-s5), SCOREBOARD+CTA (s6-s7) */
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.nav-group-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 0 0 4px 22px;
+  margin-top: 8px;
+}
+.nav-group:first-child .nav-group-label { margin-top: 0; }
+
+/* ── BODY OFFSET FOR TOP NAV ────────────────── */
+body { padding-top: 52px; }
+section { scroll-margin-top: 52px; }
+
+/* ── PROBLEM SECTION — VISUAL REDESIGN ─────── */
+.seek-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.seek-compare-cell {
+  background: var(--s1);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+.seek-number {
+  font-family: var(--mono);
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.seek-number.bad  { color: var(--red); }
+.seek-number.good { color: var(--teal); }
+.seek-sublabel {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.seek-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: .25rem;
+}
+.seek-bar-track {
+  flex: 1;
+  height: 4px;
+  background: var(--s3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.seek-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+/* zigzag SVG diagram */
+.problem-svg-wrap {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .75rem 1rem .5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ── KEY TERMS — REDESIGNED ─────────────────── */
+.term-grid-new {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 0;
+}
+@media (max-width: 540px) { .term-grid-new { grid-template-columns: 1fr; } }
+.term-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.4rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.term-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.term-card-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  margin-bottom: .85rem;
+  flex-shrink: 0;
+}
+.term-card-accent {
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  opacity: 0.06;
+  transform: translate(30px, -30px);
+}
+.term-card-kw {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: .3rem;
+}
+.term-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: .35rem;
+  color: var(--text);
+}
+.term-card-body {
+  font-size: 12px;
+  color: #7a7d9e;
+  line-height: 1.65;
+}
+.term-formula {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 5px 10px;
+  margin-top: .5rem;
+  color: var(--accent2);
+  display: inline-block;
+}
+
+/* ── ALGO CARD COLLAPSIBLE ──────────────────── */
+.algo-card { cursor: default; }
+.algo-card-header {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: .75rem;
+}
+.algo-card-chevron {
+  font-size: 12px;
+  color: var(--muted);
+  transition: transform 0.3s;
+  flex-shrink: 0;
+}
+.algo-card-chevron.open { transform: rotate(180deg); }
+.algo-card-body {
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.3s ease;
+  max-height: 0;
+  opacity: 0;
+}
+.algo-card-body.open {
+  max-height: 2000px;
+  opacity: 1;
+}

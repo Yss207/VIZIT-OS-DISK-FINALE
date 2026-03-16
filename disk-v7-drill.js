@@ -33,10 +33,7 @@ const DRILL_STEPS = [
 let drillStep = 0;
 let activeView = 'perspective';
 
-const perspCanvas = document.getElementById('drill-perspective');
-const topCanvas   = document.getElementById('drill-top');
-const pCtx = perspCanvas.getContext('2d');
-const tCtx = topCanvas.getContext('2d');
+let perspCanvas, topCanvas, pCtx, tCtx;
 
 /* ── High-DPI helper ── */
 function setHiDPI(canvas, ctx, cssW, cssH) {
@@ -53,7 +50,9 @@ let pDim = { w: 600, h: 380 };
 let tDim = { w: 600, h: 380 };
 
 function resizeDrill() {
+  if (!perspCanvas) return;
   const wrap = document.getElementById('drill-stage');
+  if (!wrap) return;
   const cssW = wrap.clientWidth;
   const cssH = Math.min(cssW * 0.62, 400);
   pDim = setHiDPI(perspCanvas, pCtx, cssW, cssH);
@@ -487,6 +486,11 @@ window.drillSetView = function(view) {
 /* ── Init ── */
 window.addEventListener('resize', resizeDrill);
 window.addEventListener('load', () => {
+  perspCanvas = document.getElementById('drill-perspective');
+  topCanvas   = document.getElementById('drill-top');
+  if (!perspCanvas || !topCanvas) return;
+  pCtx = perspCanvas.getContext('2d');
+  tCtx = topCanvas.getContext('2d');
   const pillsEl = document.getElementById('drill-pills');
   DRILL_STEPS.forEach((s, i) => {
     const p = document.createElement('button');
